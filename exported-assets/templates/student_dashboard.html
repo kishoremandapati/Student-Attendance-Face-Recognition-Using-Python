@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #e0e7ff, #f5f3ff);
+            position: relative;
+        }
+
+        .bubble {
+            position: fixed;
+            bottom: -100px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            animation: float 15s infinite;
+            z-index: 0;
+        }
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-120vh) scale(0.8); opacity: 0; }
+        }
+
+        .top-banner {
+            position: relative;
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .top-banner::before, .top-banner::after {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            top: -25%;
+            left: -25%;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 20%, transparent 60%);
+            animation: moveBg 20s linear infinite;
+        }
+        .top-banner::after { animation-delay: -10s; }
+        @keyframes moveBg {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(20px, 30px) rotate(180deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+        .main-title { font-size: 30px; font-weight: bold; letter-spacing: 2px; text-shadow: 0 3px 5px rgba(0,0,0,0.3); }
+        .sub-title { font-size: 16px; text-shadow: 0 1px 2px rgba(0,0,0,0.2); margin-top: 8px; }
+        marquee { margin-top: 20px; }
+
+        .header {
+            background: #667eea;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .logout-btn {
+            background: white;
+            color: #667eea;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .logout-btn:hover { background: #e5e5ff; }
+
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            bottom: 10px;
+            background: white;
+            color: #667eea;
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .back-btn:hover { background: #e5e5ff; }
+
+        .container {
+            padding: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        h2 { color: #333; margin-bottom: 20px; }
+
+        .camera-section { text-align: center; margin: 20px 0; }
+        #video {
+            width: 100%;
+            max-width: 400px;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        #canvas { display: none; }
+
+        .btn {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 8px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .btn:hover { background: #5568d3; }
+        .btn-success { background: #28a745; }
+        .btn-success:hover { background: #218838; }
+        .btn-danger { background: #dc3545; }
+        .btn-danger:hover { background: #b52a37; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #667eea; color: white; }
+        tr:hover { background: #f5f5f5; }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 8px;
+            border: none;
+            float: right;
+            margin-bottom: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .download-btn:hover { background: #1f7a36; }
+    </style>
+</head>
+<body>
+
+    <div class="top-banner">
+        <marquee behavior="scroll" direction="left" scrollamount="6">
+            <h1 class="main-title">🎓 Student Attendance Face Recognition 🎓</h1>
+        </marquee>
+        <p class="sub-title">Your attendance, made simple and secure</p>
+        <button class="back-btn" onclick="goBack()">⬅ Back</button>
+    </div>
+
+    <div class="header">
+        <h1>Welcome, {{ full_name }}!</h1>
+        <a href="/logout"><button class="logout-btn">Logout</button></a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Mark Attendance</h2>
+            <div class="camera-section">
+                <video id="video" autoplay></video>
+                <canvas id="canvas"></canvas>
+
+                <div>
+                    <button class="btn" onclick="startCamera()">Start Camera</button>
+                    <button class="btn btn-danger" onclick="closeCamera()">Close Camera</button>
+                    <button class="btn btn-success" onclick="markAttendance()">Mark Attendance</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Attendance History</h2>
+
+            <!-- DOWNLOAD BUTTON -->
+            <a href="/download_attendance">
+                <button class="download-btn">⬇ Download Excel</button>
+            </a>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance_records %}
+                    <tr>
+                        <td>{{ record.timestamp }}</td>
+                        <td style="color: #28a745; font-weight: bold;">Present</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        for (let i = 0; i < 15; i++) {
+            let bubble = document.createElement('div');
+            let size = Math.random() * 60 + 20;
+            bubble.classList.add('bubble');
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            bubble.style.left = `${Math.random() * 100}%`;
+            bubble.style.animationDuration = `${10 + Math.random() * 10}s`;
+            bubble.style.animationDelay = `${Math.random() * 5}s`;
+            document.body.appendChild(bubble);
+        }
+
+        let stream;
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById('video').srcObject = stream;
+            } catch (err) {
+                Swal.fire('Camera Error', err.message, 'error');
+            }
+        }
+
+        function closeCamera() {
+            const video = document.getElementById('video');
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                video.srcObject = null;
+                Swal.fire('Camera Closed', 'Camera has been closed successfully.', 'info');
+            }
+        }
+
+        async function markAttendance() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+
+            if (!video.srcObject) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Camera Not Started!',
+                    text: 'Please start your camera before marking attendance.',
+                });
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const liveImageData = canvas.toDataURL('image/jpeg');
+
+            const response = await fetch('/mark_attendance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ live_image: liveImageData })
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Attendance Marked!',
+                    timer: 1500,
+                    showConfirmButton: false
+                }).then(() => location.reload());
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Attendance Failed!',
+                    text: result.message
+                });
+            }
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+    </script>
+
+</body>
+</html>

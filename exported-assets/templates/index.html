@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Attendance System</title>
+
+    <!-- SweetAlert for Popups -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(120deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Animated floating objects */
+        .floating-bg span {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            bottom: -150px;
+            animation: rise 10s infinite ease-in;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; }
+        }
+        .floating-bg span:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .floating-bg span:nth-child(2) { left: 25%; width: 15px; height: 15px; animation-delay: 2s; animation-duration: 12s; }
+        .floating-bg span:nth-child(3) { left: 40%; animation-delay: 4s; }
+        .floating-bg span:nth-child(4) { left: 60%; width: 20px; height: 20px; animation-delay: 1s; animation-duration: 9s; }
+        .floating-bg span:nth-child(5) { left: 75%; width: 30px; height: 30px; animation-delay: 3s; animation-duration: 11s; }
+        .floating-bg span:nth-child(6) { left: 85%; width: 10px; height: 10px; animation-delay: 5s; animation-duration: 13s; }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            width: 100%;
+            max-width: 400px;
+            z-index: 2;
+            position: relative;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: linear-gradient(90deg, #5b6fe0, #6d41a0);
+        }
+        .link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Forgot Password Section */
+        #forgot-section {
+            display: none;
+            margin-top: 20px;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(-10px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating animated background -->
+    <div class="floating-bg">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="container">
+        <h1>Attendance System</h1>
+
+        <!-- Flask Flash Messages (hidden, handled by JS) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash" data-category="{{ category }}" data-message="{{ message }}"></div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Login Form -->
+        <form id="login-form" method="POST">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+            <button type="submit" class="btn">Login</button>
+        </form>
+
+        <!-- Forgot Password Form -->
+        <div id="forgot-section">
+            <form action="/forgot_password" method="POST" id="forgot-form">
+                <div class="form-group">
+                    <label>Enter Username</label>
+                    <input type="text" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Set New Password</label>
+                    <input type="password" name="new_password" required>
+                </div>
+                <button type="submit" class="btn">Reset Password</button>
+            </form>
+            <div class="back-btn" onclick="toggleForgot(false)">← Back to Login</div>
+        </div>
+
+        <div class="link">
+            <a href="/register">New Student? Register Here</a><br>
+            <a href="javascript:void(0)" onclick="toggleForgot(true)">Forgot Password?</a>
+        </div>
+    </div>
+
+    <script>
+        // Toggle Forgot Password Section
+        function toggleForgot(show) {
+            const loginForm = document.getElementById("login-form");
+            const forgotSection = document.getElementById("forgot-section");
+            if (show) {
+                loginForm.style.display = "none";
+                forgotSection.style.display = "block";
+            } else {
+                forgotSection.style.display = "none";
+                loginForm.style.display = "block";
+            }
+        }
+
+        // Show SweetAlert popups from Flask flash messages
+        document.querySelectorAll('.flash').forEach(flash => {
+            const category = flash.dataset.category;
+            const message = flash.dataset.message;
+            if (category === 'success') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: message,
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            } else if (category === 'error') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops!',
+                    text: message,
+                    timer: 2500,
+                    showConfirmButton: false
+                });
+            }
+        });
+
+        // Popup after password reset success (from backend)
+        {% if request.args.get('reset') == 'success' %}
+            Swal.fire({
+                icon: 'success',
+                title: 'Password Updated!',
+                text: 'Your password has been successfully changed.',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        {% endif %}
+
+        // Handle Forgot Password form submission via AJAX
+        document.getElementById("forgot-form").addEventListener("submit", function(e){
+            e.preventDefault(); // prevent default submit
+
+            const formData = new FormData(this);
+
+            fetch("/forgot_password", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === "success"){
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Password Updated!',
+                        text: data.message,
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    toggleForgot(false); // back to login
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.message,
+                        timer: 2500,
+                        showConfirmButton: false
+                    });
+                }
+            })
+            .catch(err => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Something went wrong!',
+                    timer: 2500,
+                    showConfirmButton: false
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

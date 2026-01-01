@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - Face Attendance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 550px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .camera-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .camera-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        #video {
+            width: 100%;
+            border-radius: 8px;
+            background: #000;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        #imagePreview {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .camera-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-start {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-start:hover {
+            background: #5568d3;
+        }
+
+        .btn-capture {
+            background: #48bb78;
+            color: white;
+            display: none;
+        }
+
+        .btn-capture:hover {
+            background: #38a169;
+        }
+
+        .btn-capture:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .btn-retake {
+            background: #f56565;
+            color: white;
+            display: none;
+        }
+
+        .btn-retake:hover {
+            background: #e53e3e;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background: #5568d3;
+        }
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            font-size: 14px;
+            white-space: pre-line;
+        }
+
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+            display: block;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+            display: block;
+        }
+
+        .status.loading {
+            background: #bee3f8;
+            color: #2c5282;
+            border: 1px solid #90cdf4;
+            display: block;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Debug indicator */
+        .debug-info {
+            background: #e2e8f0;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #4a5568;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 Student Registration</h1>
+        
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="fullName">Full Name *</label>
+                <input type="text" id="fullName" name="full_name" required placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label for="registerNumber">Register Number *</label>
+                <input type="text" id="registerNumber" name="register_number" required placeholder="e.g., REG2024001">
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username *</label>
+                <input type="text" id="username" name="username" required placeholder="Choose a unique username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" required placeholder="Create a strong password">
+            </div>
+
+            <div class="camera-section">
+                <h3>📷 Face Capture</h3>
+                
+                <video id="video" autoplay playsinline></video>
+                <img id="imagePreview" alt="Captured Photo">
+                <canvas id="canvas"></canvas>
+
+                <div class="camera-buttons">
+                    <button type="button" class="btn-start" id="startBtn">Start Camera</button>
+                    <button type="button" class="btn-capture" id="captureBtn">Capture Photo</button>
+                    <button type="button" class="btn-retake" id="retakeBtn">Retake Photo</button>
+                </div>
+
+                <div id="status" class="status"></div>
+                <div id="debugInfo" class="debug-info"></div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">Register</button>
+
+            <div class="login-link">
+                Already have an account? <a href="/">Login here</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const preview = document.getElementById('imagePreview');
+        const startBtn = document.getElementById('startBtn');
+        const captureBtn = document.getElementById('captureBtn');
+        const retakeBtn = document.getElementById('retakeBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const statusDiv = document.getElementById('status');
+        const debugInfo = document.getElementById('debugInfo');
+        const form = document.getElementById('registrationForm');
+
+        let stream = null;
+        let capturedImageData = null;
+
+        // Debug logging
+        function debugLog(message) {
+            console.log(message);
+            debugInfo.style.display = 'block';
+            debugInfo.textContent = message;
+        }
+
+        function showStatus(type, message) {
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+        }
+
+        // Start Camera
+        startBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            debugLog('🎥 Starting camera...');
+            
+            try {
+                showStatus('loading', '⏳ Starting camera...');
+                
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        facingMode: 'user',
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+                    audio: false
+                });
+                
+                debugLog('✓ Camera stream obtained');
+                
+                video.srcObject = stream;
+                
+                // Wait for video to load and play
+                await new Promise((resolve) => {
+                    video.onloadedmetadata = () => {
+                        debugLog('✓ Video metadata loaded');
+                        video.play().then(() => {
+                            debugLog('✓ Video playing');
+                            resolve();
+                        });
+                    };
+                });
+                
+                // Show video, hide preview
+                video.style.display = 'block';
+                preview.style.display = 'none';
+                
+                // Update buttons
+                startBtn.style.display = 'none';
+                captureBtn.style.display = 'block';
+                captureBtn.disabled = false;
+                retakeBtn.style.display = 'none';
+                
+                showStatus('success', '✓ Camera ready! Position your face and click Capture Photo.');
+                debugLog('✓ Camera ready for capture');
+                
+            } catch (err) {
+                console.error('Camera error:', err);
+                showStatus('error', '✗ Camera access denied!\nPlease allow camera permission.');
+                debugLog('✗ Camera error: ' + err.message);
+            }
+        });
+
+        // Capture Photo
+        captureBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            debugLog('📸 Capturing photo...');
+            
+            try {
+                // Check if video is actually playing
+                if (video.videoWidth === 0 || video.videoHeight === 0) {
+                    showStatus('error', '✗ Video not ready! Please wait a moment.');
+                    debugLog('✗ Video dimensions are zero');
+                    return;
+                }
+                
+                // Set canvas size
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+                debugLog(`Canvas size: ${canvas.width} x ${canvas.height}`);
+                
+                // Draw video frame to canvas
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Convert to base64 JPEG
+                capturedImageData = canvas.toDataURL('image/jpeg', 0.95);
+                
+                // Verify we got data
+                if (!capturedImageData || capturedImageData.length < 100) {
+                    throw new Error('Failed to capture image data');
+                }
+                
+                debugLog(`✓ Image captured (${capturedImageData.length} bytes)`);
+                
+                // Show preview
+                preview.src = capturedImageData;
+                preview.style.display = 'block';
+                video.style.display = 'none';
+                
+                // Update buttons
+                captureBtn.style.display = 'none';
+                retakeBtn.style.display = 'block';
+                
+                showStatus('success', '✓ Photo captured successfully!\nReview and click Register, or Retake if needed.');
+                
+            } catch (err) {
+                console.error('Capture error:', err);
+                showStatus('error', '✗ Failed to capture photo!\n' + err.message);
+                debugLog('✗ Capture error: ' + err.message);
+            }
+        });
+
+        // Retake Photo
+        retakeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            debugLog('🔄 Retaking photo...');
+            
+            capturedImageData = null;
+            
+            video.style.display = 'block';
+            preview.style.display = 'none';
+            
+            captureBtn.style.display = 'block';
+            retakeBtn.style.display = 'none';
+            
+            showStatus('success', '✓ Ready to capture again.');
+        });
+
+        // Form Submit
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            debugLog('📝 Form submitted');
+
+            // Get form values
+            const fullName = document.getElementById('fullName').value.trim();
+            const registerNumber = document.getElementById('registerNumber').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            // Validate fields
+            if (!fullName || !registerNumber || !username || !password) {
+                showStatus('error', '✗ Please fill all fields!');
+                debugLog('✗ Missing form fields');
+                return;
+            }
+
+            // CRITICAL: Check if image was captured
+            if (!capturedImageData) {
+                showStatus('error', '✗ Please capture your face photo first!\n\nSteps:\n1. Click "Start Camera"\n2. Click "Capture Photo"\n3. Then click "Register"');
+                debugLog('✗ No image captured');
+                return;
+            }
+
+            debugLog('✓ All validations passed');
+
+            // Stop camera
+            if (stream) {
+                stream.getTracks().forEach(track => {
+                    track.stop();
+                    debugLog('🛑 Camera stopped');
+                });
+            }
+
+            try {
+                showStatus('loading', '⏳ Registering...\nProcessing face data...');
+                submitBtn.disabled = true;
+
+                const formData = new FormData();
+                formData.append('full_name', fullName);
+                formData.append('register_number', registerNumber);
+                formData.append('username', username);
+                formData.append('password', password);
+                formData.append('face_image', capturedImageData);
+
+                debugLog('📤 Sending registration request...');
+
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                debugLog('📥 Response: ' + result.status);
+
+                if (result.status === 'success') {
+                    showStatus('success', '✓ ' + result.message + '\n\nRedirecting to login...');
+                    debugLog('✓ Registration successful!');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    showStatus('error', '✗ ' + result.message);
+                    debugLog('✗ Registration failed: ' + result.message);
+                    submitBtn.disabled = false;
+                }
+
+            } catch (err) {
+                console.error('Registration error:', err);
+                showStatus('error', '✗ Registration failed!\n' + err.message);
+                debugLog('✗ Network error: ' + err.message);
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+FOLDER STRUCTURE:
+attendance_system/
+├── app.py
+├── requirements.txt
+├── README.txt
+└── templates/
+    ├── index.html
+    ├── register.html
+    ├── admin_dashboard.html
+    └── student_dashboard.html
+
+IMPORTANT: Create a "templates" folder and move all HTML files into it!
